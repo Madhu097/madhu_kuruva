@@ -32,11 +32,6 @@ export default function Contact() {
   const [showFlyingMessage, setShowFlyingMessage] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // n8n Production Webhook URL
-  const N8N_WEBHOOK_URL =
-    'https://released-engaged-institution-melissa.trycloudflare.com/webhook/portfolio-contact';
-
-  // Section visibility animation
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -54,7 +49,7 @@ export default function Contact() {
     return () => observer.disconnect();
   }, []);
 
-  // Contact form submission
+  // Submit through Vercel API (n8n + Resend fallback)
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -64,7 +59,7 @@ export default function Contact() {
     setError(null);
 
     try {
-      const response = await fetch(N8N_WEBHOOK_URL, {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -84,7 +79,6 @@ export default function Contact() {
         );
       }
 
-      // Successful submission
       setSubmitted(true);
       setShowFlyingMessage(true);
 
@@ -116,7 +110,6 @@ export default function Contact() {
     }
   };
 
-  // Handle input changes
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -126,7 +119,6 @@ export default function Contact() {
     });
   };
 
-  // Social links
   const socialLinks = [
     {
       icon: Github,
@@ -166,16 +158,12 @@ export default function Contact() {
       id="contact"
       className="min-h-screen bg-background pt-16 sm:pt-24 md:pt-32 pb-4 sm:pb-6 px-4 sm:px-6 relative overflow-hidden flex flex-col justify-between"
     >
-      {/* Background effects */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute top-20 left-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-accent rounded-full blur-[150px]" />
-
         <div className="absolute bottom-20 right-1/4 w-64 sm:w-96 h-64 sm:h-96 bg-accentHover rounded-full blur-[150px]" />
       </div>
 
       <div className="max-w-6xl mx-auto relative z-10">
-
-        {/* Heading */}
         <div
           className={`text-center mb-12 md:mb-20 transition-all duration-1000 ${
             isVisible
@@ -195,8 +183,6 @@ export default function Contact() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-8 md:gap-12">
-
-          {/* Left section */}
           <div
             className={`space-y-6 md:space-y-8 transition-all duration-1000 delay-300 ${
               isVisible
@@ -214,9 +200,7 @@ export default function Contact() {
               </p>
             </div>
 
-            {/* Contact details */}
             <div className="space-y-4 md:space-y-6">
-
               <a
                 href="https://mail.google.com/mail/?view=cm&fs=1&to=madhukuruva20@gmail.com"
                 target="_blank"
@@ -253,10 +237,8 @@ export default function Contact() {
                   </p>
                 </div>
               </div>
-
             </div>
 
-            {/* Social links */}
             <div>
               <p className="text-white font-medium mb-3 sm:mb-4 text-sm sm:text-base">
                 Follow Me
@@ -292,7 +274,6 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Right section - Contact form */}
           <div
             className={`transition-all duration-1000 delay-500 ${
               isVisible
@@ -304,8 +285,6 @@ export default function Contact() {
               onSubmit={handleSubmit}
               className="space-y-4 md:space-y-6 relative overflow-visible"
             >
-
-              {/* Name */}
               <div>
                 <label
                   htmlFor="name"
@@ -328,7 +307,6 @@ export default function Contact() {
                 />
               </div>
 
-              {/* Email */}
               <div>
                 <label
                   htmlFor="email"
@@ -351,7 +329,6 @@ export default function Contact() {
                 />
               </div>
 
-              {/* Message */}
               <div>
                 <label
                   htmlFor="message"
@@ -373,7 +350,6 @@ export default function Contact() {
                 />
               </div>
 
-              {/* Submit button */}
               <button
                 type="submit"
                 disabled={isSubmitting || submitted}
@@ -381,27 +357,21 @@ export default function Contact() {
                 className="group relative w-full px-6 sm:px-8 py-3 sm:py-4 bg-white rounded-xl text-black font-semibold text-sm sm:text-base overflow-hidden transition-all duration-300 hover:bg-white/90 hover:shadow-[0_0_30px_rgba(255,255,255,0.15)] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span className="relative z-10 flex items-center justify-center gap-2">
-
                   {submitted ? (
                     'Message Sent!'
-
                   ) : isSubmitting ? (
                     <>
                       <span className="relative flex items-center justify-center w-5 h-5 overflow-hidden">
                         <Send className="absolute w-4 sm:w-5 h-4 sm:h-5 text-white animate-[flyOut_1s_ease-in-out_infinite]" />
                       </span>
-
                       Sending...
                     </>
-
                   ) : (
                     <>
                       Send Message
-
                       <Send className="w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
                     </>
                   )}
-
                 </span>
 
                 <style>{`
@@ -427,14 +397,12 @@ export default function Contact() {
                 <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
               </button>
 
-              {/* Error message */}
               {error && (
                 <p className="text-sm text-red-400 text-center">
                   {error}
                 </p>
               )}
 
-              {/* Success animation */}
               {showFlyingMessage && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   <div className="flying-envelope">
@@ -442,13 +410,11 @@ export default function Contact() {
                   </div>
                 </div>
               )}
-
             </form>
           </div>
         </div>
       </div>
 
-      {/* Footer */}
       <footer
         className={`mt-8 md:mt-12 pb-4 transition-all duration-1000 delay-700 ${
           isVisible
@@ -459,7 +425,6 @@ export default function Contact() {
         <div className="h-px w-full bg-gradient-to-r from-transparent via-white/20 to-transparent mb-4" />
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 max-w-6xl mx-auto px-2">
-
           <p className="text-gray-400 text-[10px] sm:text-xs text-center sm:text-left">
             © 2025 Madhu Kuruva. Built with React, Tailwind CSS & passion.
           </p>
@@ -476,7 +441,6 @@ export default function Contact() {
           >
             <ArrowUp className="w-5 h-5 group-hover:-translate-y-1 transition-transform" />
           </button>
-
         </div>
       </footer>
     </section>
