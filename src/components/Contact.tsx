@@ -71,7 +71,16 @@ export default function Contact() {
         }),
       });
 
-      const result = await response.json();
+      const rawText = await response.text();
+      let result: { success?: boolean; message?: string } = {};
+
+      if (rawText) {
+        try {
+          result = JSON.parse(rawText);
+        } catch {
+          throw new Error('Server returned an unexpected response.');
+        }
+      }
 
       if (!response.ok || !result.success) {
         throw new Error(

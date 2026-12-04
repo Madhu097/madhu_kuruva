@@ -132,11 +132,52 @@ export default async function handler(req, res) {
     // ==========================================
 
     if (emailProvider === 'resend') {
-      console.log('Sending confirmation through Resend...');
+      console.log('Sending contact notification through Resend...');
 
       const resendResponse = await fetch(
         'https://api.resend.com/emails',
         {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${RESEND_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: RESEND_FROM_EMAIL,
+            to: [MY_EMAIL],
+            reply_to: cleanEmail,
+            subject: `Portfolio Contact: ${cleanName}`,
+            html: `
+              <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #111;">
+                <h2>New Portfolio Message</h2>
+                <p><strong>Name:</strong> ${safeName}</p>
+                <p><strong>Email:</strong> ${safeEmail}</p>
+                <p><strong>Message:</strong></p>
+                <p>${safeMessage}</p>
+              </div>
+            `,
+          }),
+        }
+      );
+
+      const resendResult = await resendResponse.json().catch(() => null);
+
+      if (!resendResponse.ok) {
+        console.error('Resend failed:', resendResponse.status, resendResult);
+
+        return res.status(502).json({
+          success: false,
+          message:
+            resendResult?.message ||
+            'Unable to send your message. Please try again later.',
+        });
+      }
+
+      console.log('Email successfully sent through Resend.');
+
+      // Optional confirmation auto-reply when using a verified custom domain
+      if (!RESEND_FROM_EMAIL.toLowerCase().includes('onboarding@resend.dev')) {
+        await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${RESEND_API_KEY}`,
@@ -149,38 +190,20 @@ export default async function handler(req, res) {
             html: `
               <div style="font-family: Arial, sans-serif; line-height: 1.6;">
                 <h2>Hello ${safeName},</h2>
-
                 <p>Thank you for contacting me through my portfolio.</p>
-
                 <p>Your message has been successfully received.</p>
-
                 <p>I will review your enquiry and get back to you soon.</p>
-
                 <br />
-
                 <p>Best Regards,</p>
-
                 <h3>Madhu Kuruva</h3>
-
                 <p>Full Stack Web Developer</p>
               </div>
             `,
           }),
-        }
-      );
-
-      const resendResult = await resendResponse.json().catch(() => null);
-
-      if (!resendResponse.ok) {
-        console.error('Resend failed:', resendResult);
-
-        return res.status(502).json({
-          success: false,
-          message: 'Unable to send your message. Please try again later.',
+        }).catch((replyErr) => {
+          console.warn('Auto-reply skipped:', replyErr.message);
         });
       }
-
-      console.log('Email successfully sent through Resend.');
     }
 
     // ==========================================
